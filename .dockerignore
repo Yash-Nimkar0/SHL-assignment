@@ -5,3 +5,7 @@ venv
 __pycache__
 *.pyc
 .validate_logs
+.pytest_cache
+.github
+tests
+sample_cases

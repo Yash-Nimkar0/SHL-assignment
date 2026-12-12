@@ -1,52 +1,40 @@
-# SHL Assessment Recommender: Starter Repo
+# SHL Assessment Recommender
 
-Starter repository for the **Conversational SHL Assessment Recommender** assignment. Read the assignment PDF for the problem statement, and **[CONTRACT.md](CONTRACT.md)** for the rules your submission must follow.
+A stateless FastAPI service that helps a recruiter go from a rough need to a shortlist of SHL assessments. See [APPROACH.md](APPROACH.md) for the design and [CONTRACT.md](CONTRACT.md) for the required behaviour.
 
-## What's here
-
-```
-.env.example                    # the only env vars you get: OPENAI_API_KEY, OPENAI_BASE_URL, PORT
-CONTRACT.md                     # repo layout, runtime rules, API schema, limits
-data/shl_product_catalog.json   # the SHL product catalog
-sample_cases/                   # sample conversations (C1–C10)
-scripts/validate_submission.sh  # run before submitting
-```
-
-## Getting started
-
-1. Use this repo as your starting point (fork it or copy it into a fresh repo).
-2. `cp .env.example .env` and fill in your own key and base URL for local development.
-3. Build your service anywhere in the repo, plus a `Dockerfile` at the root, following [CONTRACT.md](CONTRACT.md).
-4. Run the validator until it reports **READY**.
-5. Push, and submit your repository URL.
-
-`sample_cases/` shows example conversations; use them to test your agent's behaviour.
-
-## Models you can use
-
-These models are enabled on the OpenAI-compatible endpoint at `OPENAI_BASE_URL`. Use the exact model IDs below:
-
-| Model ID | Use |
-|----------|-----|
-| `claude-haiku-5.5` | Chat / LLM |
-| `azure_ai/Microsoft-Decision-1` | Decision model |
-| `text-embedding-3-small` | Embeddings (the only embedding model allowed) |
-
-Use only these models. Calls to any other model may fail.
-
-## Validating your submission
+## Run
 
 ```bash
-./scripts/validate_submission.sh
+cp .env.example .env   # then add your key and base URL
+docker build -t shl-recommender .
+docker run --env-file .env -p 8000:8000 shl-recommender
 ```
 
-Requires `docker`, `curl` and `jq` (plus `sqlite3` or `python3` if you commit a Chroma index). It makes no LLM calls, so it costs nothing. It checks the contract only, not the quality of your agent.
-
-To iterate faster without Docker, start your server locally **with a dummy key** and point the validator at it:
+Without Docker (Python 3.13):
 
 ```bash
-OPENAI_API_KEY=dummy PORT=8000 <your start command> &
-./scripts/validate_submission.sh --url http://localhost:8000
+pip install -r requirements.txt pytest
+set -a; source .env; set +a
+uvicorn app.main:app --port $PORT
 ```
 
-Run the full Docker check at least once before submitting.
+## Check
+
+```bash
+python -m pytest -q                      # no network, no cost
+./scripts/validate_submission.sh         # needs Docker, no cost
+set -a; source .env; set +a
+python -m scripts.evaluate               # real model calls against localhost:8000
+```
+
+## Layout
+
+| Path | Purpose |
+|---|---|
+| `app/main.py` | Routes |
+| `app/agent.py` | Conversation rules enforced by code |
+| `app/prompt.py` | System prompt |
+| `app/llm.py` | The model call and its time limit |
+| `app/catalog.py` | Catalog loading and name/URL lookup |
+| `app/search.py` | Keyword fallback when the model is down |
+| `scripts/evaluate.py` | Recall@5, simulated user and probes |
