@@ -44,8 +44,8 @@ Conversation text, including pasted job descriptions, is described to the model 
 
 `scripts/evaluate.py` runs against the live service. A model plays the user from a fact list and stops at the first shortlist, like the official evaluator. I used three role sets:
 
-- SHL's 10 samples, and 20 development roles I wrote. Both were used to improve the prompt.
-- 20 test roles I labelled before any run and never used to change the prompt.
+- SHL's 10 samples, and 20 development roles written with Claude Code. Both were used to improve the prompt.
+- 20 test roles, also written and labelled with Claude Code, before any run, and never used to change the prompt.
 
 Mean Recall@5:
 
@@ -55,7 +55,7 @@ Mean Recall@5:
 | Tuned on samples only | 0.83 | 0.83 |
 | Final | 0.86 (3 runs) | **0.84** |
 
-The final prompt clearly beats the original on unseen roles. Its lead over the middle version is within run-to-run noise (up to 0.06). I wrote the labels myself, so the comparison is more reliable than the absolute score.
+The final prompt clearly beats the original on unseen roles. Its lead over the middle version is within run-to-run noise (up to 0.06). These labels are ours, not SHL's, so the comparison is more reliable than the absolute score.
 
 There are also 37 behaviour probes (vague requests, edits, limits, refusals, injection, competitors, other languages) and 22 unit tests with no network. The script warns if a reply came from the outage fallback, so a broken model call cannot pass as a score.
 
@@ -74,4 +74,4 @@ There are also 37 behaviour probes (vague requests, edits, limits, refusals, inj
 
 ## Stack and AI tools
 
-Python, FastAPI and the OpenAI client, because the provided endpoint is OpenAI-compatible. No agent framework, because there is only one call. Claude Code (Claude Opus 5.5) was used to read the brief, propose the design, and write the code, tests and a draft of this document.
+Python, FastAPI and the OpenAI client, because the provided endpoint is OpenAI-compatible. No agent framework, because there is only one call. Claude Code (Claude Opus 5.5) was used to read the brief, propose the design, and write the code, tests, role labels and a draft of this document.
