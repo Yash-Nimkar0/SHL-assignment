@@ -36,6 +36,9 @@ ALIASES = {
     # The older product is called "Verify - G+" exactly; anything looser means the current one.
     "verifyg+": "SHL Verify Interactive G+",
     "shlverifyg+": "SHL Verify Interactive G+",
+    "numericalreasoning": "SHL Verify Interactive – Numerical Reasoning",
+    "deductivereasoning": "SHL Verify Interactive – Deductive Reasoning",
+    "inductivereasoning": "SHL Verify Interactive - Inductive Reasoning",
 }
 URL_PATTERN = re.compile(r"https?://[^\s<>()\[\]|\"']+")
 

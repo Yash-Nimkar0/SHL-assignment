@@ -20,7 +20,8 @@ UNCHANGED_REPLY = (
 QUESTION_REPLY = "Which role are you hiring for, at what level, and which skills matter most?"
 KEYWORD_REPLY = "These are the closest catalog matches to the words you used. Please review them."
 FALLBACK_REPLIES = (UNCHANGED_REPLY, QUESTION_REPLY, KEYWORD_REPLY)
-DEFAULT_NAMES = ["SHL Verify Interactive G+", "Occupational Personality Questionnaire OPQ32r"]
+CURRENT_G_PLUS, OLDER_G_PLUS = "SHL Verify Interactive G+", "Verify - G+"
+DEFAULT_NAMES = [CURRENT_G_PLUS, "Occupational Personality Questionnaire OPQ32r"]
 
 
 class Agent:
@@ -68,6 +69,8 @@ class Agent:
         if unknown := [n for n in decision.assessment_names if not self.catalog.find(n)]:
             log.warning("dropped names not in catalog: %s", unknown)
 
+        items = self.keep_listed_g_plus(items, shortlist, messages[-1].content)
+
         if decision.action == "refuse":
             return respond_without_list(reply or "I can only help with choosing SHL assessments.")
         if decision.action == "clarify" and not must_commit:
@@ -87,6 +90,16 @@ class Agent:
         if not items:
             return respond_without_list(reply)
         return respond_with_list(reply, items, done=decision.action == "confirm")
+
+    def keep_listed_g_plus(
+        self, items: list[Assessment], shortlist: list[Assessment], request: str
+    ) -> list[Assessment]:
+        """Users say "Verify G+" for the listed Interactive test; the model may return the older one."""
+        current, older = self.catalog.find(CURRENT_G_PLUS), self.catalog.find(OLDER_G_PLUS)
+        wants_older = any(word in request.lower() for word in ("older", "interactive"))
+        if current not in shortlist or older in shortlist or wants_older:
+            return items
+        return list(dict.fromkeys(current if item == older else item for item in items))
 
     def remove_unknown_urls(self, text: str) -> str:
         return URL_PATTERN.sub(

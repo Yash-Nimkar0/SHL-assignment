@@ -57,7 +57,7 @@ Mean Recall@5:
 
 The final prompt clearly beats the original on unseen roles. Its lead over the middle version is within run-to-run noise (up to 0.06). I wrote the labels myself, so the comparison is more reliable than the absolute score.
 
-There are also 37 behaviour probes (vague requests, edits, limits, refusals, injection, competitors, other languages) and 21 unit tests with no network. The script warns if a reply came from the outage fallback, so a broken model call cannot pass as a score.
+There are also 37 behaviour probes (vague requests, edits, limits, refusals, injection, competitors, other languages) and 22 unit tests with no network. The script warns if a reply came from the outage fallback, so a broken model call cannot pass as a score.
 
 ## What did not work
 

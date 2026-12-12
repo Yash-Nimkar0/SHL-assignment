@@ -66,6 +66,7 @@ def test_short_names_resolve_to_the_right_product():
     assert CATALOG.find("OPQ32r").name == OPQ
     assert all(CATALOG.find(alias) for alias in ALIASES)
     assert CATALOG.find("Verify G+").name == "SHL Verify Interactive G+"
+    assert CATALOG.find("Numerical Reasoning").name == "SHL Verify Interactive – Numerical Reasoning"
     assert CATALOG.find("Verify - G+").name == "Verify - G+"
 
 
@@ -78,6 +79,16 @@ def test_abbreviated_catalog_names_match_when_written_in_full():
 def test_user_limit_on_number_of_tests_is_enforced():
     answer = Decision(action="recommend", reply="ok", assessment_names=[JAVA, "Spring (New)", OPQ], max_tests=2)
     assert len(names(ask(StubModel(answer), "Java dev, two tests at most"))) == 2
+
+
+def test_saying_verify_g_plus_keeps_the_version_already_listed():
+    current, older = "SHL Verify Interactive G+", "Verify - G+"
+    first = ask(StubModel(decision("recommend", [current, OPQ])), "Graduates")
+    edit = decision("confirm", [older])
+    kept = ask(StubModel(edit), "Graduates", first.reply, "Drop the OPQ. Final list: Verify G+")
+    assert names(kept) == [current]
+    swapped = ask(StubModel(edit), "Graduates", first.reply, "Use the older Verify G+ instead")
+    assert names(swapped) == [older]
 
 
 def test_limit_keeps_the_test_the_user_just_added():
